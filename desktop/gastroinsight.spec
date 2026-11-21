@@ -21,6 +21,32 @@ hiddenimports = ["decouple", "waitress", "webview", "cv2", "numpy", "scipy", "sc
                  "reportlab.lib", "segno", "rest_framework", "onnxruntime"]
 hiddenimports += collect_submodules("django.contrib") + collect_submodules("rest_framework")
 
+# El código de la aplicación se copia como datos, así que PyInstaller no ve sus imports:
+# se agregan aquí todos los módulos que importa (CC-17; por ejemplo, PIL.ImageDraw).
+import ast
+
+
+def _imports_de_la_app():
+    modulos = set()
+    for app in LOCAL_APPS:
+        for py in (ROOT / app).rglob("*.py"):
+            if py.name.startswith("test") or "tests" in py.parts:
+                continue
+            try:
+                arbol = ast.parse(py.read_text(encoding="utf-8-sig"))
+            except (SyntaxError, UnicodeDecodeError):
+                continue
+            for nodo in ast.walk(arbol):
+                if isinstance(nodo, ast.Import):
+                    modulos.update(a.name for a in nodo.names)
+                elif isinstance(nodo, ast.ImportFrom) and nodo.module and nodo.level == 0:
+                    modulos.add(nodo.module)
+                    modulos.update(f"{nodo.module}.{a.name}" for a in nodo.names)
+    return sorted(m for m in modulos if m.split(".")[0] not in LOCAL_APPS)
+
+
+hiddenimports += _imports_de_la_app() + collect_submodules("PIL")
+
 a = Analysis(
     [str(ROOT / "desktop" / "launcher.py")],
     pathex=[str(ROOT)],
