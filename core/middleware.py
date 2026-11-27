@@ -159,3 +159,30 @@ class SecurityHeadersMiddleware:
         response = self.get_response(request)
         response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
         return response
+
+
+class PlanGateMiddleware:
+    """Edición Salón: las rutas de visión responden 403 con el mensaje del plan (nunca 500)."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        from django.http import HttpResponse, JsonResponse
+
+        from .plan import PLAN_MESSAGE, VISION_PREFIXES, is_salon
+
+        if is_salon() and request.path.startswith(VISION_PREFIXES):
+            accept = request.headers.get("Accept", "")
+            if "application/json" in accept or request.headers.get("X-Requested-With") == "XMLHttpRequest":
+                return JsonResponse({"detail": PLAN_MESSAGE}, status=403)
+            html = (
+                "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\">"
+                "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+                "<title>Disponible en el Plan Completo</title></head>"
+                "<body style=\"font-family:system-ui,sans-serif;max-width:34rem;margin:15vh auto;padding:0 1rem;text-align:center\">"
+                "<h1>Disponible en el Plan Completo</h1><p>" + PLAN_MESSAGE + "</p>"
+                "<p><a href=\"/\">Volver al inicio</a></p></body></html>"
+            )
+            return HttpResponse(html, status=403)
+        return self.get_response(request)

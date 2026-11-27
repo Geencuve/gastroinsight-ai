@@ -128,6 +128,10 @@ def status(request, key):
 @require_http_methods(["POST"])
 @_endpoint
 def telemetry(request, key):
+    from core.plan import PLAN_MESSAGE, is_salon
+
+    if is_salon():
+        raise ApiError(403, PLAN_MESSAGE)
     from ai_vision.models import AnalysisSession, DetectionEvent
     from cameras.models import Camera
 
