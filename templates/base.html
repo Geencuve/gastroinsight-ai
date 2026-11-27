@@ -65,7 +65,7 @@
                     </div>
                     <div class="side-section">
                         <p class="side-title">Inteligencia</p>
-                        <a class="side-link" href="{% url 'vision:home' %}"><span>👁️</span>Visión IA</a>
+                        {% if plan_completo %}<a class="side-link" href="{% url 'vision:home' %}"><span>👁️</span>Visión IA</a>{% endif %}
                         <a class="side-link" href="{% url 'supervisor:journey' %}"><span>🛤️</span>Journey del cliente</a>
                         <a class="side-link" href="{% url 'supervisor:home' %}"><span>🧭</span>Supervisor</a>
                         <a class="side-link" href="{% url 'assistant_chat:staff_chat' %}"><span>✨</span>{{ assistant_name }}</a>
@@ -235,7 +235,7 @@
     <script src="{% static 'js/panels.js' %}?v=1"></script>
     <script src="{% static 'js/floorviz.js' %}?v=3"></script>
     <script src="{% static 'js/caja.js' %}?v=1"></script>
-    <script src="{% static 'js/vision_ui.js' %}?v=1"></script>
+    {% if plan_completo %}<script src="{% static 'js/vision_ui.js' %}?v=1"></script>{% endif %}
     <script src="{% static 'js/sessions.js' %}?v=1"></script>
     <script src="{% static 'js/supervisor.js' %}?v=1"></script>
     <script src="{% static 'js/sazon_ui.js' %}?v=4"></script>

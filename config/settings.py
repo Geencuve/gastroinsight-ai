@@ -70,6 +70,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'assistant_chat.context_processors.assistant_widget_access',
+                'core.context_processors.plan',
                 'assistant_chat.branding.assistant_brand',
                 'core.context_role.role_scope',
             ],
@@ -158,6 +159,11 @@ if len(sys.argv) > 1 and sys.argv[1] == "test":
 CONTACT_EMAIL = config('CONTACT_EMAIL', default='')
 SOURCE_CODE_URL = config('SOURCE_CODE_URL', default='https://github.com/Geencuve/gastroinsight-ai')
 SCENE_DETECTION = config('SCENE_DETECTION', default=True, cast=bool)
+
+# Edición del producto: "completo" (con visión artificial) o "salon" (sin visión).
+GI_PLAN = config('GI_PLAN', default='completo').strip().lower()
+if GI_PLAN not in ('salon', 'completo'):
+    raise ValueError("GI_PLAN debe ser 'salon' o 'completo', no %r" % GI_PLAN)
 CSRF_FAILURE_VIEW = 'core.views_errors.csrf_failure'
 
 # Permite incrustar páginas de la propia aplicación (pestañas de Visión IA); otros sitios siguen bloqueados.
