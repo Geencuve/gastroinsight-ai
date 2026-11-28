@@ -45,7 +45,9 @@ def build_floor(venues):
     orders = defaultdict(list)
     for order in Order.objects.filter(service_session__in=list(sessions.values())):
         orders[order.service_session_id].append(order)
-    live = {card["table"]: card for card in build_live_state(venues)["cards"]}
+    from core.plan import is_salon
+
+    live = {} if is_salon() else {card["table"]: card for card in build_live_state(venues)["cards"]}
     from sales.services.kitchen import ready_counts
 
     ready = ready_counts(list(sessions.values()))

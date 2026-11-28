@@ -88,6 +88,15 @@ def _from_floor(venue):
             if session is None:
                 continue
             code = card["table"].code
+            if is_salon():
+                from ai_vision.services.experience import wait_minutes
+
+                from .sustained import alert_settings
+
+                wait = wait_minutes(session, timezone.now())
+                if wait is not None and wait >= alert_settings(venue).waiting_minutes:
+                    _notify(venue, card["table"], "waiting", "warning", f"Mesa {code} sin atención hace {round(wait)} min",
+                            "No hay actividad de pedidos reciente.", f"waiting:{code}")
             if card.get("ready_count"):
                 _notify(venue, card["table"], "ready", "info", f"Mesa {code}: {card['ready_count']} plato(s) listos",
                         "Retíralos de cocina o barra y llévalos a la mesa.", f"ready:{session.id}:{card['ready_count']}", 60)
