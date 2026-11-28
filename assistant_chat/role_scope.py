@@ -68,9 +68,19 @@ def filter_suggestions(user, suggestions):
 
     profile = get_or_create_profile(user)
     allowed = [s for s in suggestions if intent_allowed(profile, s.get("intent", "help"))]
-    extra = [{"label": label, "prompt": prompt, "intent": "role"} for label, prompt in ROLE_CHIPS.get(role_key(profile), [])]
+    extra = [{"label": label, "prompt": prompt, "intent": "role"} for label, prompt in _role_chips(profile, [])]
     return extra + [s for s in allowed if s["prompt"] not in {e["prompt"] for e in extra}]
 
 
 def chips_for(profile):
-    return [{"label": label, "prompt": prompt} for label, prompt in ROLE_CHIPS.get(role_key(profile), DEFAULT_CHIPS)]
+    return [{"label": label, "prompt": prompt} for label, prompt in _role_chips(profile, DEFAULT_CHIPS)]
+
+
+def _role_chips(profile, default):
+    """Chips del rol; en la edicion Salon se quitan los que dependen de la camara."""
+    from core.plan import is_salon
+
+    chips = ROLE_CHIPS.get(role_key(profile), default)
+    if is_salon():
+        chips = [c for c in chips if "cámara" not in c[1].lower() and "mesas ahora" not in c[1].lower()]
+    return chips
