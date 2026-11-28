@@ -6,7 +6,7 @@
 <section class="page-header">
     <div>
         <h1>🧭 Panel del supervisor</h1>
-        <p class="muted">Operación en tiempo real, mediciones por cámara, calidad del servicio e infraestructura.</p>
+        <p class="muted">{% if plan_completo %}Operación en tiempo real, mediciones por cámara, calidad del servicio e infraestructura.{% else %}Operación en tiempo real, flujo de entrada e infraestructura.{% endif %}</p>
     </div>
     <a class="btn btn-primary" href="{% url 'supervisor:journey' %}">🛤️ Journey del cliente</a>
     <a class="btn btn-secondary" href="{% url 'analytics:correlation' %}">Panel de correlación</a>
@@ -16,17 +16,18 @@
     <article class="kpi"><span class="kpi-label">Comensales actuales</span><strong>{{ kpis.guests }}</strong><small>En mesas con atención abierta</small></article>
     <article class="kpi"><span class="kpi-label">Mesas ocupadas</span><strong>{{ kpis.occupied }}/{{ kpis.tables }}</strong><small>{{ kpis.waiting }} grupo(s) esperando mesa</small></article>
     <article class="kpi"><span class="kpi-label">Personal en turno</span><strong>{{ kpis.staff }}</strong><small>{% for role, n in roles %}{{ role }}: {{ n }}{% if not forloop.last %} · {% endif %}{% empty %}Con ingreso en las últimas 12 h{% endfor %}</small></article>
-    <article class="kpi"><span class="kpi-label">Cámaras en vivo</span><strong>{{ kpis.cameras_live }}/{{ cameras|length }}</strong><small>Con lecturas en los últimos 2 min</small></article>
+    {% if plan_completo %}<article class="kpi"><span class="kpi-label">Cámaras en vivo</span><strong>{{ kpis.cameras_live }}/{{ cameras|length }}</strong><small>Con lecturas en los últimos 2 min</small></article>{% endif %}
 </div>
 
 <div data-tabs="supervisor">
     <div class="tab-bar" role="tablist">
-        <button type="button" data-tab-button role="tab">📷 Cámaras</button>
+        {% if plan_completo %}<button type="button" data-tab-button role="tab">📷 Cámaras</button>{% endif %}
         <button type="button" data-tab-button role="tab">📈 Calidad y flujo</button>
         <button type="button" data-tab-button role="tab">🛠️ Infraestructura y ambiente</button>
         <button type="button" data-tab-button role="tab">ℹ️ Índices</button>
     </div>
 
+    {% if plan_completo %}
     <section class="card tab-panel" data-tab-panel>
         <h2>📷 Mediciones por cámara (últimos 15 minutos)</h2>
         <div class="table-responsive">
@@ -54,6 +55,7 @@
             </table>
         </div>
     </section>
+    {% endif %}
 
     <div class="tab-panel supervisor-grid" data-tab-panel>
         <section class="card">
@@ -62,6 +64,7 @@
                 {% for f in flow %}<div class="chat-bar"><span class="chat-bar-label">{{ f.label }}</span><span class="chat-bar-track"><span class="chat-bar-fill" style="width: {{ f.pct }}%"></span></span><span class="chat-bar-value">{{ f.value }}</span></div>{% endfor %}
             </div>
         </section>
+        {% if plan_completo %}
         <section class="card">
             <h2>Calidad del servicio: Ts vs IEO (30 días)</h2>
             {% if quality.r is not None %}
@@ -76,6 +79,7 @@
                 <p class="muted">Aún no hay suficientes atenciones con análisis visual para calcular la relación (se necesitan al menos 5).</p>
             {% endif %}
         </section>
+        {% endif %}
     </div>
 
     <div class="tab-panel supervisor-grid" data-tab-panel>
