@@ -8,12 +8,15 @@ from django.core.cache import cache
 from django.utils import timezone
 
 from authentication.roles import (BAR, CASHIER, KITCHEN, MANAGERS, OPERATOR, SUPERVISOR, VIEWER, WAITER, role_key)
+from core.plan import is_salon
 from operations.models import Notification, RestaurantTable, WaitlistEntry
 
 ACTIVE_MINUTES = 15
 ICONS = {"attention": "🙋", "discomfort": "😟", "approval": "😊", "arrival": "🚶", "waiting": "⏱️", "ready": "🍽️", "bill": "🧾", "checkout": "💵", "impatience": "😤"}
 PRIORITY = {"danger": 0, "warning": 1, "info": 2, "success": 3}
 SERVICE_KINDS = {"attention", "discomfort", "arrival", "waiting", "ready", "bill", "impatience"}
+# Alertas que dependen de la cámara: en la edición Salón no se generan ni se muestran.
+VISION_KINDS = {"attention", "discomfort", "approval", "impatience", "checkout"}
 KIND_ROLES = {
     WAITER: SERVICE_KINDS,
     CASHIER: {"bill", "checkout"},
@@ -101,7 +104,8 @@ def _arrivals(venue):
                                               arrived_at__gte=timezone.now() - timedelta(minutes=5)):
         _notify(venue, None, "arrival", "info", f"Llegó un grupo de {entry.guests}",
                 f"{entry.party_name or 'Grupo'} espera mesa.", f"waitlist:{entry.id}", 60)
-    for camera in Camera.objects.filter(venue=venue, is_active=True, is_entrance=True):
+    cameras = [] if is_salon() else Camera.objects.filter(venue=venue, is_active=True, is_entrance=True)
+    for camera in cameras:
         recent = list(DetectionEvent.objects.filter(session__camera=camera,
                                                     detected_at__gte=timezone.now() - timedelta(minutes=2))
                       .order_by("-detected_at")[:2])
@@ -120,14 +124,18 @@ def generate(venues):
         return
     for venue in venues:
         tables = {t.code: t for t in RestaurantTable.objects.filter(venue=venue)}
-        _from_live(venue, tables)
+        if not is_salon():
+            _from_live(venue, tables)
         _from_floor(venue)
         _arrivals(venue)
-        _checkout_alert(venue)
+        if not is_salon():
+            _checkout_alert(venue)
 
 
 def active_for(profile, venues, limit=20):
     kinds = kinds_for(profile)
+    if is_salon():
+        kinds = kinds - VISION_KINDS
     if not kinds:
         return []
     since = timezone.now() - timedelta(minutes=ACTIVE_MINUTES)
