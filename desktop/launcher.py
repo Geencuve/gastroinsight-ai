@@ -65,6 +65,9 @@ def configure_environment(lan=False):
         "GI_RED_LOCAL": "1" if lan else "0",
         "PYTHONIOENCODING": "utf-8",
     })
+    plan_file = bundle_dir() / "plan.txt"
+    if plan_file.exists() and "GI_PLAN" not in os.environ:
+        os.environ["GI_PLAN"] = plan_file.read_text(encoding="utf-8").strip()
     root = str(bundle_dir())
     if root not in sys.path:
         sys.path.insert(0, root)

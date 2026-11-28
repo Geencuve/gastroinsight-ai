@@ -4,17 +4,28 @@ from pathlib import Path
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 ROOT = Path(SPECPATH).parent
+import os
+
+# Edicion a compilar: GI_BUILD_PLAN=salon (sin modelos de vision) o completo (por defecto).
+PLAN = os.environ.get("GI_BUILD_PLAN", "completo").strip().lower()
+assert PLAN in ("salon", "completo"), "GI_BUILD_PLAN debe ser salon o completo"
 LOCAL_APPS = ["config", "core", "authentication", "venues", "menus", "cameras", "ai_vision", "analytics", "chatbot",
               "api", "reports", "operations", "monitoring", "privacy", "assistant_chat", "sales"]
 
 datas = []
 for folder in LOCAL_APPS + ["templates", "staticfiles"]:
     for path in (ROOT / folder).rglob("*"):
-        if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
+        if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc" \
+                and not (PLAN == "salon" and path.suffix == ".onnx"):
             datas.append((str(path), str(path.parent.relative_to(ROOT))))
 datas += collect_data_files("django", include_py_files=True)
 datas += collect_data_files("rest_framework", include_py_files=True)
 datas += collect_data_files("reportlab")
+if PLAN == "salon":
+    plan_file = ROOT / "build_salon" / "plan.txt"
+    plan_file.parent.mkdir(parents=True, exist_ok=True)
+    plan_file.write_text("salon", encoding="utf-8")
+    datas.append((str(plan_file), "."))
 
 hiddenimports = ["decouple", "waitress", "webview", "cv2", "numpy", "scipy", "scipy.stats", "sklearn",
                  "sklearn.linear_model", "sklearn.model_selection", "PIL", "reportlab", "reportlab.platypus",
