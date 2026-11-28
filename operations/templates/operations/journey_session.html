@@ -17,13 +17,13 @@
         {% for b in bands %}
             <rect x="{{ b.x }}" y="40" width="{{ b.w }}" height="210" class="journey-band band-{{ b.key }}"/>
             <text x="{{ b.mid }}" y="30" class="journey-band-label">{{ b.label }}</text>
-            <text x="{{ b.mid }}" y="272" class="journey-note-sub">{{ b.minutes }} min · {{ b.emoji }} {% if b.ieo is not None %}IEO {{ b.ieo|floatformat:0 }}{% else %}sin lecturas{% endif %}</text>
+            <text x="{{ b.mid }}" y="272" class="journey-note-sub">{{ b.minutes }} min · {{ b.emoji }} {% if plan_completo %}{% if b.ieo is not None %}IEO {{ b.ieo|floatformat:0 }}{% else %}sin lecturas{% endif %}{% endif %}</text>
         {% endfor %}
         <line x1="40" y1="150" x2="860" y2="150" class="journey-mid"/>
         {% if polyline %}<polyline points="{{ polyline }}" class="journey-line thin"/>{% endif %}
         {% for px, py in points %}<circle cx="{{ px }}" cy="{{ py }}" r="3.5" class="journey-point"/>{% endfor %}
     </svg>{% endlocalize %}
-    {% if pain %}
+    {% if pain and plan_completo %}
         <div class="journey-pain"><strong>📍 La experiencia bajó en «{{ pain.label }}» (IEO {{ pain.ieo|floatformat:0 }})</strong><p>{{ pain.action }}</p></div>
     {% endif %}
 </section>

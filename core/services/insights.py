@@ -98,8 +98,9 @@ def build_insights(venues, today=None, per_section=3):
             "", "Registra el pago o anula lo que ya no corresponda.", "sales:order_list", 95,
         ))
     from ai_vision.services.live import build_live_state
+    from core.plan import is_salon
 
-    for alert in build_live_state(venues)["alerts"][:3]:
+    for alert in ([] if is_salon() else build_live_state(venues)["alerts"][:3]):
         sections["now"].append(_item(
             "👀" if "atención" in alert["text"] else "📉", f"Mesa {alert['table']}: {alert['text']}", "",
             "Acércate a la mesa y revisa su atención.", "ai_vision:monitor", 98,
@@ -361,9 +362,13 @@ _build_insights_raw = build_insights
 
 
 def build_insights(*args, **kwargs):  # noqa: F811
+    from core.plan import is_salon
+
     from .explain import annotate
 
     result = _build_insights_raw(*args, **kwargs)
+    if is_salon():
+        return annotate(result)
     try:
         from operations.services.vision_insights import vision_insights
 
