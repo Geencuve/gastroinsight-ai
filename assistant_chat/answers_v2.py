@@ -168,11 +168,11 @@ def answer_infrastructure(venues):
 def answer_role_help(profile):
     from authentication.roles import role_key
 
-    from .role_scope import ROLE_CHIPS, ROLE_HELP
+    from .role_scope import _role_chips, role_help_text
 
     key = role_key(profile)
-    examples = " · ".join(f"«{prompt}»" for _, prompt in ROLE_CHIPS.get(key, []))
-    return (f"Como {profile.get_role_display().lower()} puedo ayudarte con {ROLE_HELP.get(key, 'las funciones de tu rol')}."
+    examples = " · ".join(f"«{prompt}»" for _, prompt in _role_chips(profile, []))
+    return (f"Como {profile.get_role_display().lower()} puedo ayudarte con {role_help_text(key)}."
             + (f"\nPrueba con: {examples}" if examples else "")), {"links": []}
 
 

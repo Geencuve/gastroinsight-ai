@@ -60,7 +60,7 @@ def resolve_intent_for_role(profile, intent):
         return ROLE_DEFAULT[key], None
     role = profile.get_role_display().lower()
     return intent, (f"Esa consulta corresponde a otro rol. Como {role} puedo ayudarte con "
-                    f"{ROLE_HELP.get(key, 'las funciones de tu rol')}.")
+                    f"{role_help_text(key)}.")
 
 
 def filter_suggestions(user, suggestions):
@@ -84,3 +84,11 @@ def _role_chips(profile, default):
     if is_salon():
         chips = [c for c in chips if "cámara" not in c[1].lower() and "mesas ahora" not in c[1].lower()]
     return chips
+
+
+def role_help_text(key):
+    """Texto de ayuda del rol; en la edicion Salon no menciona las camaras."""
+    from core.plan import is_salon
+
+    text = ROLE_HELP.get(key, "las funciones de tu rol")
+    return text.replace("las mediciones por cámara, ", "") if is_salon() else text
