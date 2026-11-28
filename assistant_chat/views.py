@@ -112,6 +112,8 @@ def staff_chat(request):
         suggestions = PLATFORM_ADMIN_SUGGESTIONS
     else:
         suggestions = STAFF_SUGGESTIONS
+    from .catalog import visible_suggestions
+    suggestions = visible_suggestions(suggestions)
 
     form = ChatMessageForm(request.POST or None)
 
@@ -175,6 +177,8 @@ def staff_conversation(request, conversation_id):
         suggestions = PLATFORM_ADMIN_SUGGESTIONS
     else:
         suggestions = STAFF_SUGGESTIONS
+    from .catalog import visible_suggestions
+    suggestions = visible_suggestions(suggestions)
 
     return render(
         request,

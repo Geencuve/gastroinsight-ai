@@ -39,3 +39,9 @@ def visible_suggestions(suggestions):
     if not is_salon():
         return suggestions
     return [s for s in suggestions if s.get("intent") not in VISION_INTENTS]
+
+
+def vision_blocked(intent):
+    from core.plan import is_salon
+
+    return is_salon() and intent in VISION_INTENTS

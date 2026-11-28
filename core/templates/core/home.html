@@ -113,7 +113,7 @@
             <a class="btn btn-primary" href="{% url 'operations:session_create' %}">Abrir mesa</a>
             <a class="btn btn-primary" href="{% url 'sales:order_create' %}">Nuevo pedido</a>
             <a class="btn btn-secondary" href="{% url 'operations:evaluation_create' %}">Registrar evaluación</a>
-            <a class="btn btn-secondary" href="{% url 'ai_vision:session_list' %}">Análisis visual</a>
+            {% if plan_completo %}<a class="btn btn-secondary" href="{% url 'ai_vision:session_list' %}">Análisis visual</a>{% endif %}
             <a class="btn btn-secondary" href="{% url 'analytics:dashboard' %}">Dashboard</a>
             <a class="btn btn-secondary" href="{% url 'analytics:correlation' %}">Panel de correlación</a>
         </div>

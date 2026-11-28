@@ -8,8 +8,8 @@
         <div class="side-kpis">
             <div class="side-kpi"><span>Vendido</span><strong>{{ side_summary.sales_today|clp }}</strong></div>
             <div class="side-kpi"><span>Ticket</span><strong>{{ side_summary.average_ticket|clp }}</strong></div>
-            <div class="side-kpi"><span>Mesas en vivo</span><strong>{{ side_live.live_tables }}/{{ side_live.tables }}</strong></div>
-            <div class="side-kpi"><span>IEO promedio</span><strong>{% if side_live.average_ieo is not None %}{{ side_live.average_ieo|floatformat:0 }}{% else %}—{% endif %}</strong></div>
+            {% if plan_completo %}<div class="side-kpi"><span>Mesas en vivo</span><strong>{{ side_live.live_tables }}/{{ side_live.tables }}</strong></div>{% endif %}
+            {% if plan_completo %}<div class="side-kpi"><span>IEO promedio</span><strong>{% if side_live.average_ieo is not None %}{{ side_live.average_ieo|floatformat:0 }}{% else %}—{% endif %}</strong></div>{% endif %}
         </div>
         {% for alert in side_alerts %}<a class="side-alert" href="{{ alert.url }}">{{ alert.icon }} {{ alert.title }}</a>{% endfor %}
     </section>

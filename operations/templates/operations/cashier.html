@@ -10,7 +10,7 @@
         <p class="muted">Mesas por cobrar con su termómetro de experiencia, calculado por mesa con tiempos y métricas agregadas.</p>
     </div>
 </section>
-{% if checkout_camera %}
+{% if checkout_camera and plan_completo %}
     <section class="card checkout-live{% if checkout_live %} level-{{ checkout_live.level }}{% endif %}">
         <div><strong>🎥 Cliente en caja ahora</strong><small>Último minuto frente a la caja · agregado, sin identificar a nadie</small></div>
         {% if checkout_live %}
@@ -31,7 +31,7 @@
             </header>
             <div class="thermo-bar"><span></span></div>
             {% if item.thermo.reasons %}<ul class="thermo-reasons">{% for r in item.thermo.reasons %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
-            {% if not item.thermo.has_visual %}<p class="muted">Sin lecturas de cámara: se evalúan solo los tiempos.</p>{% endif %}
+            {% if not item.thermo.has_visual and plan_completo %}<p class="muted">Sin lecturas de cámara: se evalúan solo los tiempos.</p>{% endif %}
             <p class="thermo-suggestion">💡 {{ item.thermo.suggestion }}</p>
             <div class="cashier-orders">
                 {% for o in item.orders %}<a class="btn btn-small btn-primary" href="{% url 'sales:order_detail' o.id %}">Cobrar pedido #{{ o.id }} · {{ o.total|clp }}</a>{% endfor %}
@@ -49,7 +49,7 @@
             <div class="setting-row">
                 <div>
                     <strong>Mesa {{ o.service_session.table.code }} · Pedido #{{ o.id }}</strong>
-                    <small>{{ o.paid_at|date:"H:i" }} · {{ o.total }}{% if reading and reading.ieo is not None %} · 💵 IEO en caja al pagar: {{ reading.ieo }}{% endif %}</small>
+                    <small>{{ o.paid_at|date:"H:i" }} · {{ o.total }}{% if plan_completo and reading and reading.ieo is not None %} · 💵 IEO en caja al pagar: {{ reading.ieo }}{% endif %}</small>
                 </div>
                 <a class="btn btn-small btn-primary" href="{% url 'cashier:receipt' o.id %}">🧾 Boleta con QR</a>
             </div>

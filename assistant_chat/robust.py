@@ -163,6 +163,7 @@ def install(services):
         from authentication.permissions import get_or_create_profile
 
         from .role_scope import intent_allowed
+        from .catalog import vision_blocked
 
         started = time.perf_counter()
         normalized = services.normalize_text(message or "")
@@ -184,11 +185,11 @@ def install(services):
         profile = get_or_create_profile(user)
         meta["followups"] = [{"label": label, "prompt": prompt}
                              for label, prompt, target in FOLLOWUPS.get(intent, FOLLOWUPS["daily_summary"])
-                             if target != intent and intent_allowed(profile, target)][:3]
+                             if target != intent and intent_allowed(profile, target) and not vision_blocked(target)][:3]
         if exact_classify(message, "STAFF") == "daily_summary" and intent in ("daily_summary", "floor_status",
                                                                              "kitchen_queue", "bar_queue", "cashier_status"):
             candidates = [(c, s) for c, s in fuzzy_candidates(expand(normalized), services.STAFF_RULES)
-                          if 0.6 <= s < 0.84 and intent_allowed(profile, c) and c != intent]
+                          if 0.6 <= s < 0.84 and intent_allowed(profile, c) and c != intent and not vision_blocked(c)]
             prompts = {target: (label, prompt) for options in FOLLOWUPS.values() for label, prompt, target in options}
             meta["did_you_mean"] = [{"label": prompts[c][0], "prompt": prompts[c][1]} for c, _ in candidates if c in prompts][:3]
         meta["elapsed_ms"] = round((time.perf_counter() - started) * 1000)
@@ -206,5 +207,5 @@ def prompts_for(user):
     from . import catalog
     from .role_scope import filter_suggestions
 
-    suggestions = getattr(catalog, "STAFF_SUGGESTIONS", [])
+    suggestions = catalog.visible_suggestions(getattr(catalog, "STAFF_SUGGESTIONS", []))
     return [{"label": s["label"], "prompt": s["prompt"]} for s in filter_suggestions(user, suggestions)][:40]
