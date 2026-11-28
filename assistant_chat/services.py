@@ -626,6 +626,13 @@ def build_staff_response(user, message):
     if denied:
         return denied, "out_of_scope", {"links": []}
 
+    from core.plan import is_salon
+
+    from .catalog import VISION_INTENTS
+
+    if is_salon() and intent in VISION_INTENTS:
+        return "Esa consulta usa las cámaras y está disponible en el Plan Completo.", "out_of_scope", {"links": []}
+
     if intent not in ("advice", "top_dishes", "low_dishes", "help", "pending_orders", "weekday_sales", "live_status", "ready_dishes", "kitchen_queue", "bar_queue", "floor_status",
                       "cashier_status", "camera_metrics", "infrastructure", "role_help", "how_it_works", "journey"):
         dish = find_dish(venues, message) if intent_allowed(profile, "dish_detail") else None

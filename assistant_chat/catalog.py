@@ -27,3 +27,15 @@ PLATFORM_ADMIN_SUGGESTIONS = STAFF_SUGGESTIONS + [
     {"label": "🌐 Resumen global", "prompt": "Dame un resumen global de la plataforma", "intent": "platform_summary"},
     {"label": "🛠️ Incidencias", "prompt": "¿Hay incidencias abiertas?", "intent": "open_incidents"},
 ]
+
+
+# Consultas que dependen de la cámara: no se ofrecen ni se responden en la edición Salón.
+VISION_INTENTS = {"camera_metrics", "camera_status", "expressions", "live_status"}
+
+
+def visible_suggestions(suggestions):
+    from core.plan import is_salon
+
+    if not is_salon():
+        return suggestions
+    return [s for s in suggestions if s.get("intent") not in VISION_INTENTS]

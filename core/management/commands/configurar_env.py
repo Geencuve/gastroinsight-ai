@@ -14,7 +14,7 @@ from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.core.validators import validate_email
 
-PERMITIDAS = {"DEBUG", "SECRET_KEY", "CONTACT_EMAIL", "USE_HTTPS", "ALLOW_SELF_REGISTRATION"}
+PERMITIDAS = {"DEBUG", "SECRET_KEY", "CONTACT_EMAIL", "USE_HTTPS", "ALLOW_SELF_REGISTRATION", "GI_PLAN"}
 BOOLEANAS = {"DEBUG", "USE_HTTPS", "ALLOW_SELF_REGISTRATION"}
 
 
@@ -63,6 +63,10 @@ class Command(BaseCommand):
             if valor.lower() not in {"true", "false"}:
                 raise CommandError(f"{clave} debe ser True o False.")
             valor = "True" if valor.lower() == "true" else "False"
+        if clave == "GI_PLAN":
+            valor = valor.strip().lower()
+            if valor not in {"salon", "completo"}:
+                raise CommandError("GI_PLAN debe ser salon o completo.")
         if clave == "SECRET_KEY" and len(valor) < 50:
             raise CommandError("La SECRET_KEY debe tener al menos 50 caracteres (usa --aleatoria).")
         if clave == "CONTACT_EMAIL":

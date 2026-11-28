@@ -26,7 +26,10 @@ class Command(BaseCommand):
             self.stdout.write(f"Sesiones de análisis pendientes o en curso detenidas: {stale}")
 
         call_command("seed_demo_sales", reset=True)
-        call_command("seed_demo_vision", reset=True)
+        from core.plan import is_salon
+
+        if not is_salon():
+            call_command("seed_demo_vision", reset=True)
         call_command("seed_demo_journey", reset=True)
         call_command("generate_dish_images")
 
