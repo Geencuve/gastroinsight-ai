@@ -115,3 +115,6 @@ Claude outputs/
 # Documentos y builds generados fuera del código
 Claude outputs/
 venv_windows_old/
+dist_salon/
+build_salon/
+desktop/installer_salon.generated.iss

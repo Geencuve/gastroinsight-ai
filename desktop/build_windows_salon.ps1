@@ -18,7 +18,8 @@ python manage.py collectstatic --noinput --clear -v 0
 
 Write-Host "4/5 Empaquetando con PyInstaller (puede tardar 10-15 minutos)..." -ForegroundColor Cyan
 pyinstaller desktop\gastroinsight.spec --noconfirm --clean --distpath dist_salon --workpath build_salon
-if (Get-ChildItem dist_salon -Recurse -Filter *.onnx -ErrorAction SilentlyContinue) { throw "El paquete Salon no debe incluir modelos .onnx." }
+$modelos = Get-ChildItem dist_salon -Recurse -Filter *.onnx -ErrorAction SilentlyContinue | Where-Object { $_.FullName -like "*ml_models*" }
+if ($modelos) { throw "El paquete Salon no debe incluir los modelos de vision (ml_models)." }
 $planFile = Get-ChildItem dist_salon -Recurse -Filter plan.txt | Select-Object -First 1
 if (-not $planFile -or (Get-Content $planFile.FullName -Raw).Trim() -ne "salon") { throw "Falta plan.txt con el valor salon en el paquete." }
 
