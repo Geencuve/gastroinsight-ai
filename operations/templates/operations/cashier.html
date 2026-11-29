@@ -34,8 +34,18 @@
             {% if not item.thermo.has_visual %}<p class="muted">Sin lecturas de cámara: se evalúan solo los tiempos.</p>{% endif %}
             <p class="thermo-suggestion">💡 {{ item.thermo.suggestion }}</p>
             <div class="cashier-orders">
+                {% if item.confirmed_count > 1 %}<p class="muted"><strong>Por separado:</strong> cada pedido se cobra aparte.</p>{% endif %}
                 {% for o in item.orders %}<a class="btn btn-small btn-primary" href="{% url 'sales:order_detail' o.id %}">Cobrar pedido #{{ o.id }} · {{ o.total|clp }}</a>{% endfor %}
             </div>
+            {% if item.confirmed_count > 1 %}
+            <form method="post" action="{% url 'sales:session_pay_all' item.session.id %}" class="cashier-payall">
+                {% csrf_token %}
+                <p class="muted"><strong>Todo junto:</strong> una sola persona paga la cuenta completa de la mesa.</p>
+                <select name="payment_method" required aria-label="Medio de pago">{% for value, label in payment_methods %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+                <button type="submit" class="btn btn-small btn-primary">Pagar toda la mesa · {{ item.confirmed_total|clp }}</button>
+                {% if item.open_count %}<small class="muted">{{ item.open_count }} pedido(s) abierto(s) sin confirmar no se incluyen.</small>{% endif %}
+            </form>
+            {% endif %}
             <p class="muted">El código de evaluación se imprime en la boleta al pagar.</p>
         </article>
     {% empty %}

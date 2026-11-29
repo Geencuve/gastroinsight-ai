@@ -209,13 +209,16 @@ def cashier(request):
         pending = list(Order.objects.filter(service_session=session, status__in=PENDING).order_by("id"))
         if not pending and not session.bill_requested_at:
             continue
+        confirmed = [o for o in pending if o.status == Order.Status.CONFIRMED]
         items.append({"session": session, "orders": pending, "minutes": minutes_between(session.started_at, now),
-                      "thermo": thermometer(session, now)})
+                      "thermo": thermometer(session, now), "confirmed_count": len(confirmed),
+                      "confirmed_total": sum((o.total or 0) for o in confirmed),
+                      "open_count": len(pending) - len(confirmed)})
     items.sort(key=lambda item: (item["session"].bill_requested_at is None, -(item["minutes"] or 0)))
     from ai_vision.services.checkout import checkout_at_payment, live_checkout
     from cameras.models import Camera as _Camera
 
-    _ctx = {"items": items}
+    _ctx = {"items": items, "payment_methods": Order.PaymentMethod.choices}
     _scope = _venues(request)
     from datetime import timedelta as _td
     from django.utils import timezone as _tz

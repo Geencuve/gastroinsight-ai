@@ -46,6 +46,11 @@ urlpatterns = [
         name="order_pay",
     ),
     path(
+        "mesa/<int:session_id>/pay-all/",
+        views.session_pay_all,
+        name="session_pay_all",
+    ),
+    path(
         "<int:order_id>/cancel/",
         views.order_cancel,
         name="order_cancel",

@@ -530,3 +530,50 @@ def user_can_operate_sales(user, *args, **kwargs):  # noqa: F811
     if user.is_authenticated and get_or_create_profile(user).role in ("operator", "waiter", "cashier", "supervisor"):
         return True
     return _legacy_user_can_operate_sales(user, *args, **kwargs)
+
+
+from django.contrib.auth.decorators import login_required as _login_required  # noqa: E402
+from django.views.decorators.http import require_POST as _require_POST  # noqa: E402
+
+
+@_login_required
+@_require_POST
+def session_pay_all(request, session_id):
+    """Cobra de una vez todos los pedidos confirmados de una mesa, con un mismo medio de pago."""
+    from django.core.exceptions import ValidationError
+
+    from .models import Order
+
+    if not user_can_operate_sales(request.user):
+        raise PermissionDenied("Tu rol no permite registrar pagos.")
+    method = request.POST.get("payment_method", "")
+    if method not in Order.PaymentMethod.values:
+        messages.error(request, "Selecciona un medio de pago válido.")
+        return redirect("cashier:home")
+    ids = list(Order.objects.filter(service_session_id=session_id, status=Order.Status.CONFIRMED)
+               .order_by("id").values_list("id", flat=True))
+    if not ids:
+        messages.error(request, "No hay pedidos confirmados por cobrar en esa mesa.")
+        return redirect("cashier:home")
+    try:
+        with transaction.atomic():
+            orders = [get_order_for_user_or_404(request.user, order_id) for order_id in ids]
+            total = 0
+            for order in orders:
+                order.mark_as_paid(method)
+                total += order.total or 0
+                log_action(
+                    request,
+                    action=AuditLog.Action.UPDATE,
+                    module="sales",
+                    venue=order.service_session.table.venue,
+                    object_type="Order",
+                    object_id=order.id,
+                    description=(f"Registró el pago del pedido #{order.id} por ${order.total} mediante "
+                                 f"{order.get_payment_method_display()} (cobro de toda la mesa)."),
+                )
+    except ValidationError as error:
+        messages.error(request, "No se registró ningún pago: " + " ".join(error.messages))
+        return redirect("cashier:home")
+    messages.success(request, f"Mesa {orders[0].service_session.table.code}: {len(orders)} pedido(s) cobrados, total ${total}.")
+    return redirect("cashier:home")
