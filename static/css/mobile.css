@@ -1,0 +1,212 @@
+/* =========================================================
+   GastroInsight AI · Versión móvil (se carga al final, después de theme.css)
+   Solo afecta pantallas de hasta 760 px; en escritorio no cambia nada.
+   ========================================================= */
+
+.m-topbar, .m-paybar-total { display: none; }
+
+@media (max-width: 760px) {
+    /* ---------- Base: texto legible, toques cómodos y sin zoom automático en iOS ---------- */
+    html[data-theme] body { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+    html[data-theme] main input:not([type="checkbox"]):not([type="radio"]),
+    html[data-theme] main select,
+    html[data-theme] main textarea { font-size: 16px !important; min-height: 44px; box-sizing: border-box; max-width: 100%; }
+    html[data-theme] main .btn, html[data-theme] main button.btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    html[data-theme] main .btn-small { min-height: 38px; }
+
+    /* ---------- Barra superior fija (☰ a la izquierda, acciones a la derecha, título al desplazarse) ---------- */
+    html[data-theme] .m-topbar {
+        display: flex; align-items: center; justify-content: center; position: fixed; inset: 0 0 auto 0; z-index: 1000;
+        height: 60px; padding: 0 6.5rem; box-sizing: border-box;
+        background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+        border-bottom: 1px solid transparent; transition: border-color 0.2s ease;
+    }
+    html[data-theme] .m-topbar.show-title { border-bottom-color: var(--border); }
+    html[data-theme] .m-topbar-title {
+        font: 700 1rem "Space Grotesk", "Inter", sans-serif; color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        opacity: 0; transform: translateY(4px); transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    html[data-theme] .m-topbar.show-title .m-topbar-title { opacity: 1; transform: none; }
+    html[data-theme] .sidebar-toggle { top: 10px !important; left: 0.75rem !important; width: 40px; height: 40px; }
+    html[data-theme] .top-actions { top: 8px !important; right: 0.75rem !important; }
+    html[data-theme] .top-actions .home-bell-btn, html[data-theme] .top-actions > button, html[data-theme] .top-actions > a { width: 42px !important; height: 42px !important; }
+    body.has-m-topbar.has-sidebar main, body.has-m-topbar main { padding-top: 68px !important; }
+
+    /* ---------- Márgenes: aprovechar el ancho de la pantalla ---------- */
+    body.has-sidebar main, body:has(.app-sidebar) main { margin-left: 0.6rem !important; margin-right: 0.6rem !important; }
+    html[data-theme] main .card { padding: 0.9rem !important; border-radius: 16px; }
+    html[data-theme] main .card .card { padding: 0.75rem !important; }
+    /* El recuadro que envuelve toda la página no suma otro marco en el celular */
+    html[data-theme] main .page-panel { padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+
+    /* ---------- Encabezado de página ---------- */
+    html[data-theme] main .page-header { gap: 0.6rem; margin-bottom: 0.9rem; }
+    html[data-theme] main .page-header h1 { font-size: 1.4rem !important; line-height: 1.2; }
+    html[data-theme] main .page-header p { font-size: 0.86rem; }
+    html[data-theme] main .page-header > div:last-child:not(:first-child) { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    html[data-theme] main .page-header > div:last-child:not(:first-child) .btn { flex: 1 1 auto; }
+    html[data-theme] main .card h2 { font-size: 1.02rem; }
+    html[data-theme] main .section-heading p { font-size: 0.84rem; }
+
+    /* ---------- Indicadores pequeños (Pedidos, Caja): cuadrícula compacta ---------- */
+    html[data-theme] main .orders-summary {
+        display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 0.45rem !important; justify-content: stretch !important; margin-bottom: 0.75rem !important;
+    }
+    html[data-theme] main .orders-summary:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    html[data-theme] main .orders-summary:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    html[data-theme] main .mini-kpi { padding: 0.55rem 0.3rem !important; border-radius: 12px; gap: 0 !important; min-width: 0; }
+    html[data-theme] main .mini-kpi-icon { font-size: 1rem !important; line-height: 1.2; }
+    html[data-theme] main .mini-kpi strong { font-size: 1.2rem !important; line-height: 1.2; }
+    html[data-theme] main .mini-kpi span:not(.mini-kpi-icon) { font-size: 0.66rem !important; line-height: 1.2; max-width: none !important; }
+    html[data-theme] main .mini-kpi small { font-size: 0.66rem !important; }
+    /* «Crear pedido» pasa a ser un botón ancho debajo de los indicadores */
+    html[data-theme] main .mini-kpi-action {
+        grid-column: 1 / -1; flex-direction: row !important; justify-content: center; gap: 0.45rem !important; min-height: 46px; padding: 0.5rem !important; order: 9;
+    }
+    html[data-theme] main .mini-kpi-action strong { font-size: 1rem !important; }
+    html[data-theme] main .mini-kpi-action span:not(.mini-kpi-icon) { font-size: 0.85rem !important; opacity: 0.9; }
+    html[data-theme] main .mini-kpi-action .mini-kpi-icon { font-size: 1.15rem !important; }
+
+    /* ---------- Filtros por estado: una fila que se desliza de lado ---------- */
+    html[data-theme] main .orders-toolbar { display: flex !important; flex-direction: column; align-items: stretch !important; gap: 0.55rem; width: 100%; min-width: 0; max-width: 100%; }
+    html[data-theme] main .card, html[data-theme] main section, html[data-theme] main article { min-width: 0; max-width: 100%; box-sizing: border-box; }
+    html[data-theme] main .status-chips {
+        display: flex !important; flex-wrap: nowrap !important; justify-content: flex-start !important; overflow-x: auto; gap: 0.4rem;
+        width: 100%; min-width: 0; max-width: 100%; margin: 0; padding: 0.1rem 0 0.3rem; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    html[data-theme] main .status-chips::-webkit-scrollbar { display: none; }
+    html[data-theme] main .status-chip { flex: none; min-height: 36px; white-space: nowrap; }
+    html[data-theme] main .orders-search { width: 100% !important; }
+
+    /* ---------- Detalle del pedido: datos en 2 columnas, el total destacado arriba ---------- */
+    html[data-theme] main .summary-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.5rem !important; }
+    html[data-theme] main .summary-grid > div {
+        display: flex; flex-direction: column; gap: 0.2rem; padding: 0.6rem 0.7rem !important; margin: 0 !important; min-width: 0;
+        border-radius: 12px; background: var(--surface-2) !important; border: 1px solid var(--border) !important; box-shadow: none !important;
+    }
+    html[data-theme] main .summary-grid > div strong { color: var(--text-strong) !important; font-size: 0.95rem; overflow-wrap: anywhere; }
+    html[data-theme] main .summary-grid .summary-label { font-size: 0.66rem !important; letter-spacing: 0.06em; color: var(--muted) !important; }
+    html[data-theme] main .summary-grid .status-badge { align-self: flex-start; }
+    html[data-theme] main .summary-grid > [data-field="total"] {
+        grid-column: 1 / -1; order: -2; flex-direction: row; align-items: center; justify-content: space-between;
+        background: var(--accent-soft) !important; border-color: color-mix(in srgb, var(--accent) 40%, var(--border)) !important;
+    }
+    html[data-theme] main .summary-grid > [data-field="total"] .order-total { font-size: 1.5rem; color: var(--text-strong) !important; }
+    html[data-theme] main .summary-grid > [data-field="estado"] { order: -1; }
+
+    /* ---------- Tablas como tarjetas ---------- */
+    html[data-theme] main .table-responsive:has(> table.m-cards) { overflow: visible !important; max-height: none !important; border: 0 !important; background: transparent !important; }
+    html[data-theme] main table.m-cards, html[data-theme] main table.m-cards tbody { display: block; width: 100%; border: 0; background: transparent !important; }
+    html[data-theme] main table.m-cards thead { display: none; }
+    html[data-theme] main table.m-cards tr {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem 0.8rem; margin: 0 0 0.55rem; padding: 0.75rem 0.85rem;
+        border-radius: 14px; background: var(--surface-2) !important; border: 1px solid var(--border);
+    }
+    html[data-theme] main table.m-cards tr[hidden], html[data-theme] main table.m-cards td[hidden] { display: none !important; }
+    html[data-theme] main table.m-cards td {
+        display: flex; flex-direction: column; gap: 0.1rem; padding: 0 !important; border: 0 !important; min-width: 0; text-align: left !important;
+        background: transparent !important; font-size: 0.9rem; overflow-wrap: anywhere; white-space: normal !important;
+    }
+    html[data-theme] main table.m-cards td[data-label]::before {
+        content: attr(data-label); font-size: 0.64rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+    }
+    html[data-theme] main table.m-cards td:first-child { grid-column: 1 / -1; font-weight: 700; color: var(--text-strong); font-size: 0.98rem; }
+    html[data-theme] main table.m-cards td:first-child::before { display: none; }
+    html[data-theme] main table.m-cards td.m-cell-action { grid-column: 1 / -1; }
+    html[data-theme] main table.m-cards td.m-cell-action::before { display: none; }
+    html[data-theme] main table.m-cards td.m-cell-action .btn, html[data-theme] main table.m-cards td.m-cell-action form { width: 100%; }
+    html[data-theme] main table.m-cards td .status-badge { align-self: flex-start; }
+    html[data-theme] main table.m-cards td.m-empty { display: none !important; }
+    /* Filas de grupo (p. ej. «Hoy · Domingo 29/11») y filas vacías */
+    html[data-theme] main table.m-cards tr.m-full-row, html[data-theme] main table.m-cards tr.day-row, html[data-theme] main table.m-cards tr.empty-row {
+        display: block; padding: 0.55rem 0.2rem; background: transparent !important; border: 0; margin: 0.2rem 0 0.4rem;
+    }
+    html[data-theme] main table.m-cards tr.day-row td { display: block; font-size: 0.9rem; }
+    html[data-theme] main table.m-cards tr.day-row .day-meta { display: block; margin: 0.1rem 0 0 1.1rem; font-size: 0.78rem; color: var(--muted); }
+
+    /* Lista de pedidos: cada pedido en dos líneas, como una lista de chat */
+    html[data-theme] main table.m-orders tr:not(.day-row):not(.empty-row) {
+        grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "num mesa estado" "creado creado total" "pago pago pago";
+        align-items: center; gap: 0.25rem 0.6rem; cursor: pointer;
+    }
+    html[data-theme] main table.m-orders tr.row-link:active { transform: scale(0.99); }
+    html[data-theme] main table.m-orders td::before { display: none !important; }
+    html[data-theme] main table.m-orders td[data-col="n"], html[data-theme] main table.m-orders td:first-child { grid-area: num; grid-column: auto; font-size: 1rem; }
+    html[data-theme] main table.m-orders td[data-col="mesa"] { grid-area: mesa; font-weight: 600; color: var(--text-strong); }
+    html[data-theme] main table.m-orders td[data-col="estado"] { grid-area: estado; align-items: flex-end; }
+    html[data-theme] main table.m-orders td[data-col="creado"] { grid-area: creado; font-size: 0.8rem; color: var(--muted); }
+    html[data-theme] main table.m-orders td[data-col="total"] { grid-area: total; font: 700 1.05rem "Space Grotesk", sans-serif; color: var(--text-strong); text-align: right !important; align-items: flex-end; }
+    html[data-theme] main table.m-orders td[data-col="pago"] { grid-area: pago; font-size: 0.8rem; color: var(--muted); }
+    html[data-theme] main table.m-orders td[data-col="local"] { display: none !important; }
+    html[data-theme] main table.m-orders td[data-col="accion"] { display: none !important; }
+
+    /* Productos del pedido: nombre arriba, cantidad · precio · total en una fila */
+    html[data-theme] main table.m-items tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    /* ---------- Formularios y bloques de dos columnas pasan a una ---------- */
+    html[data-theme] main .two-column-grid, html[data-theme] main .filter-form, html[data-theme] main .form-row { grid-template-columns: 1fr !important; }
+    html[data-theme] main .form-actions { display: flex; flex-direction: column; align-items: stretch !important; gap: 0.6rem; }
+    html[data-theme] main .form-actions form { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; }
+    html[data-theme] main .form-actions .btn, html[data-theme] main .form-actions select { width: 100%; }
+    html[data-theme] main .dish-picker { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.5rem !important; }
+
+    /* ---------- Barra de cobro fija abajo (detalle de un pedido confirmado) ---------- */
+    html[data-theme] main form.m-paybar {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 1200; margin: 0;
+        display: grid !important; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "total metodo" "boton boton"; gap: 0.5rem 0.7rem;
+        padding: 0.7rem 0.8rem calc(0.7rem + env(safe-area-inset-bottom)); align-items: center;
+        background: color-mix(in srgb, var(--surface) 94%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border-strong); box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.35);
+    }
+    html[data-theme] main form.m-paybar .m-paybar-total { grid-area: total; display: flex; flex-direction: column; line-height: 1.1; }
+    html[data-theme] main form.m-paybar .m-paybar-total small { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    html[data-theme] main form.m-paybar .m-paybar-total strong { font: 700 1.3rem "Space Grotesk", sans-serif; color: var(--text-strong); }
+    html[data-theme] main form.m-paybar select { grid-area: metodo; width: 100%; margin: 0 !important; }
+    html[data-theme] main form.m-paybar .btn { grid-area: boton; width: 100%; min-height: 48px; font-size: 1rem; margin: 0 !important; }
+    body.has-m-paybar main { padding-bottom: 9.5rem !important; }
+    body.has-m-paybar .site-footer { padding-bottom: 9rem !important; }
+
+    /* ---------- Caja ---------- */
+    html[data-theme] main .cashier-grid { grid-template-columns: 1fr !important; max-height: none !important; overflow: visible !important; gap: 0.7rem; }
+    html[data-theme] main .cashier-orders { display: flex; flex-direction: column; gap: 0.45rem; }
+    html[data-theme] main .cashier-orders .btn, html[data-theme] main .cashier-payall .btn, html[data-theme] main .cashier-payall select { width: 100%; }
+    html[data-theme] main .cashier-payall { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px dashed var(--border-strong); }
+    html[data-theme] main .recent-paid .setting-row { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+
+    /* Paneles con desplazamiento propio: en el celular se desplaza solo la página */
+    html[data-theme] main:has(.live-grid) .live-grid,
+    html[data-theme] main:has([data-tabs="supervisor"]) .tab-panel,
+    html[data-theme] main:has(.filter-results) .filter-results .table-responsive { max-height: none !important; overflow: visible !important; }
+
+    /* ---------- Sazón: botón redondo que no tapa el contenido ---------- */
+    html[data-theme] #assistant-widget, html[data-theme] .assistant-widget { right: 0.75rem !important; bottom: 0.75rem !important; }
+    html[data-theme] .aw-toggle { width: 52px; height: 52px; padding: 0 !important; border-radius: 50% !important; justify-content: center; }
+    html[data-theme] .aw-toggle > span:not(.aw-avatar):not(.sazon-badge) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    html[data-theme] .aw-toggle .aw-avatar { width: 30px; height: 30px; margin: 0; }
+    html[data-theme] .sazon-nudge { right: 0.75rem !important; bottom: 4.6rem !important; max-width: calc(100vw - 1.5rem) !important; font-size: 0.82rem; }
+    html[data-theme] #assistant-widget-panel, html[data-theme] .assistant-widget-panel {
+        position: fixed !important; inset: auto 0 0 0 !important; width: 100vw !important; max-height: 86vh !important; border-radius: 20px 20px 0 0 !important;
+    }
+    body.has-m-paybar #assistant-widget, body.has-m-paybar .assistant-widget { bottom: 8.6rem !important; }
+    body.has-m-paybar .sazon-nudge { display: none !important; }
+    html[data-theme] main { padding-bottom: 5.5rem; }
+    html[data-theme] .gi-to-top { bottom: 0.9rem !important; }
+    body.has-m-paybar .gi-to-top { display: none !important; }
+
+    /* ---------- Pie de página compacto ---------- */
+    html[data-theme] .site-footer { padding: 1rem 0.9rem 5.5rem !important; gap: 0.6rem !important; }
+    html[data-theme] .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 0.9rem !important; }
+    html[data-theme] .footer-links a { padding: 0.3rem 0 !important; background: transparent !important; border: 0 !important; font-size: 0.78rem; color: var(--muted) !important; }
+    html[data-theme] .footer-compliance { font-size: 0.7rem !important; line-height: 1.4; }
+
+    /* ---------- Menú lateral: más ancho y con toques cómodos ---------- */
+    html[data-theme] .app-sidebar { width: min(300px, 84vw) !important; z-index: 1300 !important; }
+    html[data-theme] .app-sidebar .side-link { min-height: 44px; }
+    body.sidebar-open::after { content: ""; position: fixed; inset: 0; z-index: 1250; background: rgba(0, 0, 0, 0.45); }
+}
+
+/* Pantallas muy angostas (≤ 360 px) */
+@media (max-width: 360px) {
+    html[data-theme] main .orders-summary { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    html[data-theme] main .summary-grid { grid-template-columns: 1fr !important; }
+}

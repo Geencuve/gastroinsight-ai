@@ -3,7 +3,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <title>{% block title %}GastroInsight AI{% endblock %}</title>
 
@@ -24,6 +24,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
     <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=106">
+    <link rel="stylesheet" href="{% static 'css/mobile.css' %}?v=1">
     <style>
         .main-nav { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
         .nav-group { position: relative; }
@@ -252,6 +253,7 @@
     {% if gi_sazon_prompts %}{{ gi_sazon_prompts|json_script:"gi-sazon-prompts" }}{% endif %}
     <script src="{% static 'js/sazon_plus.js' %}?v=1"></script>
     {% if gi_alerts_url %}<script src="{% static 'js/alerts.js' %}?v=2"></script>{% endif %}
+    <script src="{% static 'js/mobile.js' %}?v=1"></script>
     {% block extra_js %}{% endblock %}
 {% if gi_role_scope %}{{ gi_role_scope|json_script:"gi-role-scope" }}
     <script>
