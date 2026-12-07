@@ -32,6 +32,7 @@ Ok "paquetes de la app instalados"
 $sucio = git status --porcelain 2>$null
 if ($sucio) { Aviso "Hay cambios sin commit. El instalador no coincidirá con un hash de git." } else { Ok "árbol de git limpio ($(git rev-parse --short HEAD))" }
 
+if (-not (Test-Path "desktop\icon.ico")) { Fallo "Falta desktop\icon.ico (el .spec lo exige). Agrégalo al repositorio con git add -f si está ignorado." }
 Paso "2. Que no haya claves ni herramientas de emisión dentro del proyecto"
 $prohibidos = Get-ChildItem -Recurse -File -Force -ErrorAction SilentlyContinue |
   Where-Object { $_.FullName -notmatch $Excluir } |
