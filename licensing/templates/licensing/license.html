@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Licencia | GastroInsight AI{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>🔑 Licencia</h1>
+        <p class="muted">Tu suscripción, su vencimiento y cómo renovarla.</p>
+    </div>
+</section>
+{% if not enabled %}<p class="mgmt-tip">El control de licencia está desactivado en esta instalación (<code>LICENSING_ENABLED</code>).</p>{% endif %}
+<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:0 0 14px">
+  <div class="mini-kpi"><span class="mini-kpi-icon">⏳</span><strong>{% if status.days_left is None %}—{% elif status.days_left < 0 %}0{% else %}{{ status.days_left }}{% endif %}</strong><span>Días restantes</span><small>{% if status.code == "ok" %}Al día{% elif status.code == "expiring" %}Por vencer{% elif status.code == "grace" %}En gracia{% elif status.code == "limited" %}Modo limitado{% elif status.code == "none" %}Sin licencia{% else %}Desactivada{% endif %}</small></div>
+  <div class="mini-kpi"><span class="mini-kpi-icon">📦</span><strong>{{ state.plan|default:"—" }}</strong><span>Plan</span><small>{{ state.billing|default:"—" }}</small></div>
+  <div class="mini-kpi"><span class="mini-kpi-icon">📅</span><strong>{{ state.expires_on|date:"d-m-Y"|default:"—" }}</strong><span>Vence</span><small>{% if state.activated_at %}Activada el {{ state.activated_at|date:"d-m-Y" }}{% else %}Sin activar{% endif %}</small></div>
+</div>
+<p class="mgmt-tip">{% if status.code == "ok" %}✅{% elif status.code == "expiring" %}⚠️{% else %}⛔{% endif %} {{ status.message }}{% if status.clock_rollback %} La fecha del PC parece haber retrocedido.{% endif %}</p>
+
+<section class="card page-panel">
+<h2>Qué puedes hacer ahora</h2>
+<div class="table-responsive mgmt-table"><table>
+  <tr><th>Función</th><th>Estado</th></tr>
+  {% for n, ok in caps %}<tr><td>{{ n }}</td><td>{% if ok %}<span class="mgmt-venue">sí</span>{% else %}<span class="table-alert">bloqueado</span>{% endif %}</td></tr>{% endfor %}
+</table></div>
+</section>
+
+<section class="card page-panel">
+<h2>Cómo renovar</h2>
+<p class="mgmt-tip">💡 GastroInsight no cobra ni guarda datos de tarjeta. Paga por fuera (transferencia, Webpay o Flow), recibe tu archivo de licencia y pégalo aquí. Tu código de local es <code id="gi-code">{{ state.installation_code }}</code> <button type="button" class="btn btn-small" id="gi-copy">📋 Copiar</button></p>
+<form method="post" enctype="multipart/form-data" class="mgmt-tab">{% csrf_token %}
+  <p><textarea name="token" rows="3" style="width:100%" placeholder="Pega el contenido de licencia.gi" aria-label="Contenido de la licencia"></textarea></p>
+  <p><input type="file" name="archivo" accept=".gi,.txt" aria-label="O sube el archivo licencia.gi"></p>
+  <button type="submit" class="btn btn-primary">Activar licencia</button>
+</form>
+</section>
+<script>
+document.getElementById("gi-copy").addEventListener("click",function(){var b=this;try{navigator.clipboard.writeText(document.getElementById("gi-code").textContent).then(function(){b.textContent="✓ Copiado"})}catch(e){}});
+</script>
+{% endblock %}

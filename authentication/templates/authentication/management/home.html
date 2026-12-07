@@ -58,7 +58,7 @@
 </div>
 
 <section class="card page-panel mgmt-panel" data-mgmt-v2>
-<div data-tabs="gestion">
+{% if license_status %}<p class="mgmt-tip">🔑 <a href="{% url 'licensing:license' %}">Licencia y renovación</a></p>{% endif %}<div data-tabs="gestion">
     <div class="tab-bar" role="tablist">
         <button type="button" data-tab-button role="tab">👥 Personal</button>
         <button type="button" data-tab-button role="tab">🪑 Mesas y zonas</button>

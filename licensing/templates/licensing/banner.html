@@ -1,0 +1,12 @@
+{# Incluir en templates/base.html, justo antes del contenido: {% include "licensing/banner.html" %} #}
+{% if license_status and license_status.code != "disabled" and license_status.code != "ok" %}
+<style>
+.gi-lic{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;align-items:center;padding:10px 16px;font-weight:600;border-bottom:1px solid rgba(0,0,0,.12)}
+.gi-lic.warn{background:#fef3c7;color:#713f12}.gi-lic.bad{background:#fde8e8;color:#991b1b}
+.gi-lic a{color:inherit;text-decoration:underline}
+</style>
+<div class="gi-lic {{ license_status.level }}" role="status">
+  <span>{{ license_status.message }}{% if license_status.clock_rollback %} La fecha del PC parece haber retrocedido.{% endif %}</span>
+  {% if license_is_manager %}<a href="{% url 'licensing:license' %}">Renovar o ver licencia</a>{% endif %}
+</div>
+{% endif %}

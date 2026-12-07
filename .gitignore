@@ -115,3 +115,9 @@ Claude outputs/
 # Documentos y builds generados fuera del código
 Claude outputs/
 venv_windows_old/
+
+# Licencias: nunca versionar claves
+*.pem
+licencia_privada*
+consola.db
+licensing/build_flags.py

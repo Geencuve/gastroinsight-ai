@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import sys
 
@@ -16,6 +17,7 @@ FIREBASE_PROJECT_ID = config('FIREBASE_PROJECT_ID', default='')
 FIREBASE_STORAGE_BUCKET = config('FIREBASE_STORAGE_BUCKET', default='')
 
 INSTALLED_APPS = [
+    'licensing',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -54,6 +56,7 @@ MIDDLEWARE = [
     'core.middleware.LoginThrottleMiddleware',
     'core.middleware.AssistantThrottleMiddleware',
     'core.middleware.SecurityHeadersMiddleware',
+    'licensing.middleware.LicenseMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -70,6 +73,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'assistant_chat.context_processors.assistant_widget_access',
+                'licensing.context_processors.license_status',
                 'assistant_chat.branding.assistant_brand',
                 'core.context_role.role_scope',
             ],
@@ -209,3 +213,17 @@ if config("AUTO_LAN_HOST", default=True, cast=bool):
             ALLOWED_HOSTS = list(ALLOWED_HOSTS) + [_lan_ip]
     except OSError:
         pass
+
+
+# --- Licencia (feature/licencia) ---
+try:
+    from licensing.build_flags import ENABLED as _LIC_BUILD
+except ImportError:
+    _LIC_BUILD = False
+LICENSING_ENABLED = _LIC_BUILD or os.environ.get("LICENSING_ENABLED", "0") == "1"
+LICENSING_MANAGER_ROLES = ("platform_admin", "venue_admin")
+LICENSING_BLOCKED_PREFIXES = (
+    "/api/v1/ventas/", "/api/v1/telemetria/",
+    "/operations/", "/sala/", "/caja/", "/garzon/", "/cocina/", "/barra/",
+    "/sales/", "/cameras/", "/ai/", "/vision/",
+)

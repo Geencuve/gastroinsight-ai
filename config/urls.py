@@ -30,6 +30,7 @@ urlpatterns = [
     path("caja/", include("operations.cashier_urls")),
     path("api/v1/", include("operations.api_urls")),
     path("vision/", include("ai_vision.vision_urls")),
+    path("gestion/licencia/", include("licensing.urls")),
     path("gestion/", include("authentication.management_urls")),
     path("notificaciones/", include("operations.alerts_urls")),
     path("garzon/", include("operations.waiter_urls")),

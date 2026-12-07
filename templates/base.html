@@ -86,6 +86,7 @@
                         <a class="side-link" href="{% url 'feedback:qr' %}"><span>📱</span>Códigos QR</a>
                         <a class="side-link" href="{% url 'monitoring:incident_list' %}"><span>🛠️</span>Incidencias</a>
                         <a class="side-link" href="{% url 'privacy:policy_list' %}"><span>🔒</span>Privacidad</a>
+                        {% if license_status and license_is_manager %}<a class="side-link" href="{% url 'licensing:license' %}"><span>🔑</span>Licencia</a>{% endif %}
                         {% if user.is_superuser %}<a class="side-link" href="{% url 'monitoring:audit_log_list' %}"><span>🗂️</span>Auditoría</a>{% endif %}
                         <a class="side-link" href="{% url 'venues:list' %}"><span>🏪</span>Locales</a>
                     </div>
@@ -118,7 +119,7 @@
     </header>
 
     <main class="container">
-        {% if messages %}
+        {% include "licensing/banner.html" %}{% if messages %}
             {% for message in messages %}
                 <div class="message message-{{ message.tags }}">
                     {{ message }}

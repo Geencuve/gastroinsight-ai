@@ -4,7 +4,7 @@ from pathlib import Path
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 ROOT = Path(SPECPATH).parent
-LOCAL_APPS = ["config", "core", "authentication", "venues", "menus", "cameras", "ai_vision", "analytics", "chatbot",
+LOCAL_APPS = ["licensing", "config", "core", "authentication", "venues", "menus", "cameras", "ai_vision", "analytics", "chatbot",
               "api", "reports", "operations", "monitoring", "privacy", "assistant_chat", "sales"]
 
 datas = []
