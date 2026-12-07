@@ -24,6 +24,11 @@ python --version
 if ($LASTEXITCODE -ne 0) { Fallo "No encuentro python." }
 python -m PyInstaller --version
 if ($LASTEXITCODE -ne 0) { Fallo "Falta PyInstaller: pip install pyinstaller" }
+$faltan = @(); $eap = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+foreach ($m in "waitress webview decouple cv2 onnxruntime segno cryptography django rest_framework PIL reportlab scipy sklearn".Split(" ")) { python -c "import $m" 2>&1 | Out-Null; if ($LASTEXITCODE -ne 0) { $faltan += $m } }
+$ErrorActionPreference = $eap
+if ($faltan.Count -gt 0) { Fallo "Faltan paquetes en el entorno: $($faltan -join ', ')  (pip install -r requirements.txt)" }
+Ok "paquetes de la app instalados"
 $sucio = git status --porcelain 2>$null
 if ($sucio) { Aviso "Hay cambios sin commit. El instalador no coincidirá con un hash de git." } else { Ok "árbol de git limpio ($(git rev-parse --short HEAD))" }
 

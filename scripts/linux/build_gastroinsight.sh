@@ -14,6 +14,8 @@ EXCL='(^|/)(venv|\.venv|venv_windows_old|dist|build|\.git|node_modules|__pycache
 paso "1. Entorno"
 [ -n "${VIRTUAL_ENV:-}" ] || echo "   !!  No hay entorno virtual activo."
 python --version; python -m PyInstaller --version >/dev/null 2>&1 || fallo "Falta PyInstaller: pip install pyinstaller"
+FALTAN=""; for m in waitress webview decouple cv2 onnxruntime segno cryptography django rest_framework PIL reportlab scipy sklearn; do python -c "import $m" 2>/dev/null || FALTAN="$FALTAN $m"; done
+[ -z "$FALTAN" ] || fallo "Faltan paquetes en el entorno:$FALTAN  (pip install -r requirements.txt)"; ok "paquetes de la app instalados"
 [ -z "$(git status --porcelain 2>/dev/null)" ] && ok "árbol de git limpio ($(git rev-parse --short HEAD))" || echo "   !!  Hay cambios sin commit."
 
 paso "2. Sin claves ni herramientas de emisión en el proyecto"
