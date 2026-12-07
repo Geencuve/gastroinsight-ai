@@ -28,8 +28,17 @@ else [ "$COMERCIAL" = 0 ] || fallo "Build comercial sin clave pública en licens
 
 paso "4. Migraciones y pruebas"
 unset LICENSING_ENABLED || true
+# Un clon limpio no trae .env: se usa una SECRET_KEY temporal SOLO para comprobar y probar.
+TEMPKEY=0
+if [ ! -f .env ] && [ -z "${SECRET_KEY:-}" ]; then
+  export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"; TEMPKEY=1
+  echo "   !!  No hay .env: uso una SECRET_KEY temporal solo para comprobar y probar."
+fi
+python manage.py check >/dev/null || fallo "Django no pudo cargar la configuración (variables del .env)."
+ok "configuración de Django carga"
 python manage.py makemigrations --check --dry-run >/dev/null || fallo "Hay modelos sin migración."; ok "migraciones al día"
 if [ "$SINP" = 1 ]; then echo "   !!  pruebas omitidas"; else python manage.py test || fallo "Las pruebas fallaron."; ok "pruebas aprobadas"; fi
+if [ "$TEMPKEY" = 1 ]; then unset SECRET_KEY; fi
 
 paso "5. Compilar con PyInstaller"
 if [ -z "$SPEC" ]; then SPEC=$(find . -maxdepth 3 -name '*.spec' -type f | grep -Ev "$EXCL" | head -1 || true); fi

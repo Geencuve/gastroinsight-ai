@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Compila GastroInsight AI y genera el instalador (Windows).
 .EXAMPLE
@@ -46,6 +46,16 @@ if ($tienePub) { Ok "clave pública presente" } else { Aviso "keys.py sin clave 
 
 Paso "4. Migraciones y pruebas"
 Remove-Item Env:LICENSING_ENABLED -ErrorAction SilentlyContinue
+# Un clon limpio no trae .env y Django exige SECRET_KEY: se usa una clave temporal SOLO para comprobar y probar.
+$usoTemp = $false
+if (-not (Test-Path ".env") -and -not $env:SECRET_KEY) {
+  $env:SECRET_KEY = [guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N")
+  $usoTemp = $true
+  Aviso "No hay .env: uso una SECRET_KEY temporal solo para comprobar y probar (no entra al paquete)."
+}
+python manage.py check
+if ($LASTEXITCODE -ne 0) { Fallo "Django no pudo cargar la configuración (revisa el mensaje de arriba, p. ej. variables del .env)." }
+Ok "configuración de Django carga"
 python manage.py makemigrations --check --dry-run
 if ($LASTEXITCODE -ne 0) { Fallo "Hay modelos sin migración. Ejecuta makemigrations y haz commit." }
 Ok "migraciones al día"
@@ -54,6 +64,7 @@ if ($SinPruebas) { Aviso "pruebas omitidas" } else {
   if ($LASTEXITCODE -ne 0) { Fallo "Las pruebas fallaron." }
   Ok "pruebas aprobadas"
 }
+if ($usoTemp) { Remove-Item Env:SECRET_KEY -ErrorAction SilentlyContinue }
 
 Paso "5. Versión del instalador"
 $iss = "desktop\installer.iss"
